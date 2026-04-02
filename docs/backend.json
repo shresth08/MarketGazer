@@ -1,0 +1,602 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile information within the MarketGazer application. Excludes sensitive authentication data as per security best practices.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's chosen display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address for notifications and contact.",
+          "format": "email"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Stock": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Stock",
+      "type": "object",
+      "description": "Represents a publicly traded stock or financial instrument that can be tracked and analyzed.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Stock entity."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "The unique ticker symbol of the stock (e.g., AAPL, MSFT)."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The full legal name of the company."
+        },
+        "exchange": {
+          "type": "string",
+          "description": "The stock exchange where the stock is traded (e.g., NASDAQ, NYSE)."
+        },
+        "sector": {
+          "type": "string",
+          "description": "The industry sector the company belongs to (e.g., Technology, Healthcare)."
+        },
+        "industry": {
+          "type": "string",
+          "description": "A more specific industry classification within its sector."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the company's business."
+        }
+      },
+      "required": [
+        "id",
+        "symbol",
+        "companyName",
+        "exchange",
+        "sector",
+        "industry"
+      ]
+    },
+    "HistoricalStockData": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HistoricalStockData",
+      "type": "object",
+      "description": "Stores daily historical price and volume data for a specific stock.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the HistoricalStockData entity."
+        },
+        "stockId": {
+          "type": "string",
+          "description": "Reference to the Stock entity for which this data belongs. (Relationship: Stock 1:N HistoricalStockData)"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date for which the historical data is recorded.",
+          "format": "date"
+        },
+        "open": {
+          "type": "number",
+          "description": "The opening price of the stock on the given date."
+        },
+        "high": {
+          "type": "number",
+          "description": "The highest price reached by the stock on the given date."
+        },
+        "low": {
+          "type": "number",
+          "description": "The lowest price reached by the stock on the given date."
+        },
+        "close": {
+          "type": "number",
+          "description": "The closing price of the stock on the given date."
+        },
+        "volume": {
+          "type": "number",
+          "description": "The total number of shares traded on the given date."
+        }
+      },
+      "required": [
+        "id",
+        "stockId",
+        "date",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume"
+      ]
+    },
+    "StockPrediction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StockPrediction",
+      "type": "object",
+      "description": "Stores machine learning model predictions for future stock prices.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StockPrediction entity."
+        },
+        "stockId": {
+          "type": "string",
+          "description": "Reference to the Stock entity for which this prediction is made. (Relationship: Stock 1:N StockPrediction)"
+        },
+        "predictionDate": {
+          "type": "string",
+          "description": "The date and time when the prediction was generated.",
+          "format": "date-time"
+        },
+        "targetDate": {
+          "type": "string",
+          "description": "The future date for which the stock price is predicted.",
+          "format": "date"
+        },
+        "predictedPrice": {
+          "type": "number",
+          "description": "The predicted closing price of the stock for the target date."
+        },
+        "modelUsed": {
+          "type": "string",
+          "description": "Identifier or name of the machine learning model used for this prediction (e.g., 'LSTM v1.0')."
+        },
+        "confidenceScore": {
+          "type": "number",
+          "description": "A score indicating the confidence level of the prediction, typically between 0 and 1."
+        }
+      },
+      "required": [
+        "id",
+        "stockId",
+        "predictionDate",
+        "targetDate",
+        "predictedPrice",
+        "modelUsed"
+      ]
+    },
+    "NewsArticle": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NewsArticle",
+      "type": "object",
+      "description": "Represents a financial news article aggregated from various sources, potentially linked to specific stocks.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the NewsArticle entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The headline or title of the news article."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A brief summary or excerpt of the article content."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL link to the original news article.",
+          "format": "uri"
+        },
+        "source": {
+          "type": "string",
+          "description": "The name of the news source (e.g., Reuters, Bloomberg, Yahoo Finance News)."
+        },
+        "publishDate": {
+          "type": "string",
+          "description": "The date and time when the article was published.",
+          "format": "date-time"
+        },
+        "sentimentScore": {
+          "type": "number",
+          "description": "A calculated sentiment score for the article, indicating positive, neutral, or negative tone (e.g., -1.0 to 1.0)."
+        },
+        "stockIds": {
+          "type": "array",
+          "description": "References to Stock entities that are mentioned or are the subject of the news article. (Relationship: Stock N:N NewsArticle)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "url",
+        "source",
+        "publishDate"
+      ]
+    },
+    "UserPortfolio": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserPortfolio",
+      "type": "object",
+      "description": "Represents a virtual stock portfolio created and tracked by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserPortfolio entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity that owns this portfolio. (Relationship: UserProfile 1:N UserPortfolio)"
+        },
+        "name": {
+          "type": "string",
+          "description": "A user-defined name for the portfolio (e.g., 'My Growth Portfolio')."
+        },
+        "description": {
+          "type": "string",
+          "description": "An optional description for the portfolio."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the portfolio was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the portfolio was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioHolding": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PortfolioHolding",
+      "type": "object",
+      "description": "Represents a specific stock holding within a user's portfolio.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PortfolioHolding entity."
+        },
+        "portfolioId": {
+          "type": "string",
+          "description": "Reference to the UserPortfolio entity this holding belongs to. (Relationship: UserPortfolio 1:N PortfolioHolding)"
+        },
+        "stockId": {
+          "type": "string",
+          "description": "Reference to the Stock entity being held in the portfolio. (Relationship: Stock 1:N PortfolioHolding)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The number of shares of the stock held."
+        },
+        "purchasePrice": {
+          "type": "number",
+          "description": "The price per share at which the stock was purchased."
+        },
+        "purchaseDate": {
+          "type": "string",
+          "description": "The date when the stock was purchased.",
+          "format": "date"
+        }
+      },
+      "required": [
+        "id",
+        "portfolioId",
+        "stockId",
+        "quantity",
+        "purchasePrice",
+        "purchaseDate"
+      ]
+    },
+    "UserPreference": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserPreference",
+      "type": "object",
+      "description": "Stores personalized preferences for a user, influencing recommendations and risk assessment displays.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserPreference entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity to whom these preferences belong. (Relationship: UserProfile 1:1 UserPreference)"
+        },
+        "riskTolerance": {
+          "type": "string",
+          "description": "The user's declared risk tolerance (e.g., 'low', 'medium', 'high')."
+        },
+        "investmentHorizon": {
+          "type": "string",
+          "description": "The user's typical investment timeframe (e.g., 'short-term', 'medium-term', 'long-term')."
+        },
+        "preferredSectors": {
+          "type": "array",
+          "description": "A list of industry sectors the user prefers to invest in.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dislikedSectors": {
+          "type": "array",
+          "description": "A list of industry sectors the user prefers to avoid.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notificationEmailEnabled": {
+          "type": "boolean",
+          "description": "Indicates if email notifications are enabled for the user."
+        },
+        "notificationPushEnabled": {
+          "type": "boolean",
+          "description": "Indicates if push notifications are enabled for the user."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "riskTolerance",
+        "investmentHorizon",
+        "preferredSectors",
+        "dislikedSectors",
+        "notificationEmailEnabled",
+        "notificationPushEnabled"
+      ]
+    },
+    "StockRiskAssessment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StockRiskAssessment",
+      "type": "object",
+      "description": "Stores a comprehensive risk assessment for a specific stock, generated by analysis tools.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StockRiskAssessment entity."
+        },
+        "stockId": {
+          "type": "string",
+          "description": "Reference to the Stock entity being assessed. (Relationship: Stock 1:N StockRiskAssessment)"
+        },
+        "assessmentDate": {
+          "type": "string",
+          "description": "The date and time when the risk assessment was performed.",
+          "format": "date-time"
+        },
+        "riskScore": {
+          "type": "number",
+          "description": "An aggregated numerical score representing the overall risk level of the stock (e.g., 0-100, where higher is riskier)."
+        },
+        "volatilityMetric": {
+          "type": "number",
+          "description": "A metric indicating the historical price fluctuation of the stock."
+        },
+        "newsSentimentScore": {
+          "type": "number",
+          "description": "A score representing the overall sentiment derived from recent news related to the stock (e.g., -1.0 to 1.0)."
+        },
+        "recommendation": {
+          "type": "string",
+          "description": "A textual recommendation based on the risk assessment (e.g., 'Low Risk', 'Moderate Risk', 'High Risk')."
+        },
+        "rationale": {
+          "type": "string",
+          "description": "A brief explanation or justification for the risk assessment and recommendation."
+        }
+      },
+      "required": [
+        "id",
+        "stockId",
+        "assessmentDate",
+        "riskScore",
+        "volatilityMetric",
+        "newsSentimentScore",
+        "recommendation"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profiles. Access is restricted to the authenticated user matching the 'userId' in the path. This supports path-based ownership and read/write QAPs for the owner.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, derived from request.auth.uid."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/portfolios/{portfolioId}",
+        "definition": {
+          "entityName": "UserPortfolio",
+          "schema": {
+            "$ref": "#/backend/entities/UserPortfolio"
+          },
+          "description": "Stores virtual stock portfolios created by a user. Ownership is determined by the 'userId' in the path, ensuring authorization independence. Includes denormalized 'userId' field for queryability and clarity.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns this portfolio."
+            },
+            {
+              "name": "portfolioId",
+              "description": "The unique identifier for the user's portfolio."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/portfolios/{portfolioId}/holdings/{holdingId}",
+        "definition": {
+          "entityName": "PortfolioHolding",
+          "schema": {
+            "$ref": "#/backend/entities/PortfolioHolding"
+          },
+          "description": "Stores individual stock holdings within a user's specific portfolio. Authorization is inherited from the parent 'UserPortfolio' via the 'userId' in the path, ensuring security and supporting QAPs.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns the parent portfolio."
+            },
+            {
+              "name": "portfolioId",
+              "description": "The unique identifier for the parent portfolio."
+            },
+            {
+              "name": "holdingId",
+              "description": "The unique identifier for the stock holding."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/preferences/userPreference",
+        "definition": {
+          "entityName": "UserPreference",
+          "schema": {
+            "$ref": "#/backend/entities/UserPreference"
+          },
+          "description": "Stores personalized preferences for a user in a singleton document. Access is restricted to the authenticated user matching the 'userId' in the path, providing clear 1:1 ownership and authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who owns these preferences."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stocks/{stockId}",
+        "definition": {
+          "entityName": "Stock",
+          "schema": {
+            "$ref": "#/backend/entities/Stock"
+          },
+          "description": "Contains publicly available information about individual stocks. This collection has a global read-only security posture, supporting QAPs for all authenticated users.",
+          "params": [
+            {
+              "name": "stockId",
+              "description": "The unique identifier for the stock."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stocks/{stockId}/historicalData/{dataId}",
+        "definition": {
+          "entityName": "HistoricalStockData",
+          "schema": {
+            "$ref": "#/backend/entities/HistoricalStockData"
+          },
+          "description": "Stores daily historical price and volume data for a specific stock. This data is read-only for all authenticated users, following the parent 'Stock' security posture and supporting QAPs.",
+          "params": [
+            {
+              "name": "stockId",
+              "description": "The unique identifier of the parent stock."
+            },
+            {
+              "name": "dataId",
+              "description": "The unique identifier for this piece of historical data (e.g., date)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stocks/{stockId}/predictions/{predictionId}",
+        "definition": {
+          "entityName": "StockPrediction",
+          "schema": {
+            "$ref": "#/backend/entities/StockPrediction"
+          },
+          "description": "Stores machine learning model predictions for future stock prices. This data is read-only for all authenticated users, following the parent 'Stock' security posture and supporting QAPs.",
+          "params": [
+            {
+              "name": "stockId",
+              "description": "The unique identifier of the parent stock."
+            },
+            {
+              "name": "predictionId",
+              "description": "The unique identifier for the stock prediction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stocks/{stockId}/riskAssessments/{assessmentId}",
+        "definition": {
+          "entityName": "StockRiskAssessment",
+          "schema": {
+            "$ref": "#/backend/entities/StockRiskAssessment"
+          },
+          "description": "Stores risk assessments for specific stocks. This data is read-only for all authenticated users, following the parent 'Stock' security posture and supporting QAPs.",
+          "params": [
+            {
+              "name": "stockId",
+              "description": "The unique identifier of the parent stock."
+            },
+            {
+              "name": "assessmentId",
+              "description": "The unique identifier for the stock risk assessment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/newsArticles/{articleId}",
+        "definition": {
+          "entityName": "NewsArticle",
+          "schema": {
+            "$ref": "#/backend/entities/NewsArticle"
+          },
+          "description": "Aggregates financial news articles. This collection has a global read-only security posture, supporting QAPs for all authenticated users.",
+          "params": [
+            {
+              "name": "articleId",
+              "description": "The unique identifier for the news article."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The proposed Firestore data structure for MarketGazer prioritizes security, scalability, and debuggability by adhering to the core design principles. The primary strategy employed is **Authorization Independence via Denormalization** and **Structural Segregation**, which are crucial for simple and robust security rules, and to support Querying All Documents Properly (QAPs).\n\n**Authorization Independence:**\nFor all user-specific data (`UserProfile`, `UserPortfolio`, `PortfolioHolding`, `UserPreference`), the `userId` is explicitly included as a wildcard in the path (e.g., `/users/{userId}/portfolios/{portfolioId}`). This design makes the owner of the data directly accessible in the security rules context (`request.auth.uid == userId`), eliminating the need for `get()` calls to parent documents to determine authorization. For instance, to check ownership of a `PortfolioHolding`, the rule only needs to verify `request.auth.uid == userId` from the path, rather than fetching the parent `UserPortfolio` document. This allows for atomic operations (like creating a portfolio and its first holding in a single batch) and greatly simplifies rule logic, making it less prone to errors.\n\n**Structural Segregation and QAPs:**\n\n1.  **Private User Data:** All user-owned entities (`UserProfile`, `UserPortfolio`, `PortfolioHolding`, `UserPreference`) are nested under `/users/{userId}/`. This creates distinct, path-based ownership. Documents within these paths are inherently private to the `userId` specified in the path. This segregation ensures that `list` operations for these collections (e.g., listing all portfolios for a user) automatically and securely filter to only the documents owned by `request.auth.uid`, thus fulfilling QAPs. An authenticated user can only query their own data, and the rules enforce this simply.\n\n2.  **Public/Global Data:** Entities like `Stock`, `HistoricalStockData`, `StockPrediction`, `NewsArticle`, and `StockRiskAssessment` are stored in top-level collections or subcollections directly under global entities (e.g., `/stocks/{stockId}/historicalData/{dataId}`). These collections are designed to have a homogeneous security posture: read-only for all authenticated users. This segregation allows for straightforward security rules that grant read access globally, making `list` operations secure and efficient, as no per-document filtering is required by the rules themselves.\n\n**Other Principles Applied:**\n*   **DBAC:** No custom claims are used for roles; authorization relies solely on `request.auth.uid` and path-based ownership or implicit public read access.\n*   **Access Modeling:** Consistent path-based ownership (`/users/{userId}/...`) for private data and direct collection access for public data are used.\n*   **Data Clarity:** Wildcards are descriptive (e.g., `{userId}`, `{stockId}`, `{portfolioId}`). The `UserPreference` entity is designed as a singleton document within a user's preferences subcollection (e.g., `/users/{userId}/preferences/userPreference`) to clearly represent its 1:1 relationship.\n\nThe user's request for a stronger login and password system is primarily handled by Firebase Authentication itself (secure password hashing, multi-factor auth options). The Firestore structure complements this by ensuring that *after* a user is securely authenticated, their data is rigorously protected and isolated through the described security model."
+  }
+}

@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * MARKETGAZER SECURITY RULES
+     *
+     * CORE PHILOSOPHY:
+     * This ruleset implements a strict Path-Based Ownership model for all user-specific data. 
+     * Authorization is derived directly from the document path, ensuring that users can 
+     * only access their own profiles, portfolios, and preferences.
+     *
+     * DATA STRUCTURE:
+     * - Private Data: Segregated under `/users/{userId}/` for clear ownership boundaries.
+     * - Public Data: Financial instruments (`/stocks/`) and aggregated content (`/newsArticles/`) 
+     *   are maintained as read-only collections for authenticated users.
+     *
+     * KEY SECURITY DECISIONS:
+     * 1. Authorization Independence: By nesting user data under a `{userId}` wildcard, we 
+     *    avoid expensive `get()` calls. Ownership is verified by comparing `request.auth.uid` 
+     *    directly against the path parameter.
+     * 2. Read-Only System Data: Stocks, historical data, and predictions are system-generated. 
+     *    While readable by any signed-in user, write operations are strictly denied to 
+     *    prevent unauthorized modification of market data.
+     * 3. Relational Integrity: On creation of user-scoped documents, the rules enforce that 
+     *    the internal 'userId' or 'id' fields match the path and the authenticated user, 
+     *    preventing data injection or spoofing.
+     * 4. State Safety: All update and delete operations require the document to exist 
+     *    (`resource != null`) before checking ownership.
+     */
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** @description Checks if the user is authenticated with Firebase Auth. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks ownership and ensures the document currently exists in the database. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Validates that a field remains unchanged during an update. */
+    function isUnchanged(fieldName) {
+      return request.resource.data[fieldName] == resource.data[fieldName];
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for individual user profiles.
+     * @path /users/{userId}
+     * @allow (get) If signed in as 'abc'. (create) If auth.uid is 'abc' and data.id is 'abc'.
+     * @deny (list) If trying to browse all user profiles.
+     * @principle Path-based ownership and relational integrity for user identity.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // Disallow listing all users for privacy and security.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && isUnchanged('id');
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description User-created virtual portfolios.
+     * @path /users/{userId}/portfolios/{portfolioId}
+     * @allow (list) User 'abc' listing their own portfolios.
+     * @deny (update) User 'xyz' attempting to modify user 'abc's portfolio.
+     * @principle Hierarchical ownership ensures data isolation between users.
+     */
+    match /users/{userId}/portfolios/{portfolioId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && isUnchanged('userId');
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Individual stock holdings within a portfolio.
+       * @path /users/{userId}/portfolios/{portfolioId}/holdings/{holdingId}
+       * @allow (create) If auth.uid is 'abc' and path userId is 'abc'.
+       * @deny (get) If path userId is 'abc' but auth.uid is 'xyz'.
+       * @principle Authorization is inherited from the parent user context in the path.
+       */
+      match /holdings/{holdingId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.portfolioId == portfolioId;
+        allow update: if isExistingOwner(userId) && isUnchanged('portfolioId');
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Personalized user preferences (Singleton).
+     * @path /users/{userId}/preferences/userPreference
+     * @allow (get) User 'abc' reading their preferences.
+     * @deny (create) If the internal 'userId' field does not match the path.
+     * @principle 1:1 relationship mapping enforced via path and data consistency.
+     */
+    match /users/{userId}/preferences/userPreference {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && isUnchanged('userId');
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Publicly available stock information.
+     * @path /stocks/{stockId}
+     * @allow (get, list) Any authenticated user.
+     * @deny (create, update, delete) Any client-side write operation.
+     * @principle Global read-only posture for system-managed reference data.
+     */
+    match /stocks/{stockId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+
+      /**
+       * @description Historical price and volume data for a stock.
+       * @path /stocks/{stockId}/historicalData/{dataId}
+       */
+      match /historicalData/{dataId} {
+        allow get, list: if isSignedIn();
+        allow create, update, delete: if false;
+      }
+
+      /**
+       * @description ML-generated stock price predictions.
+       * @path /stocks/{stockId}/predictions/{predictionId}
+       */
+      match /predictions/{predictionId} {
+        allow get, list: if isSignedIn();
+        allow create, update, delete: if false;
+      }
+
+      /**
+       * @description Risk assessments for specific stocks.
+       * @path /stocks/{stockId}/riskAssessments/{assessmentId}
+       */
+      match /riskAssessments/{assessmentId} {
+        allow get, list: if isSignedIn();
+        allow create, update, delete: if false;
+      }
+    }
+
+    /**
+     * @description Aggregated financial news articles.
+     * @path /newsArticles/{articleId}
+     * @allow (list) Authenticated users browsing news.
+     * @deny (write) Any modification from the client.
+     * @principle Protects the integrity of aggregated third-party content.
+     */
+    match /newsArticles/{articleId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+  }
+}

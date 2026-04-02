@@ -37,27 +37,40 @@ export function DashboardNav() {
   const pathname = usePathname();
 
   return (
-    <SidebarMenu className="px-2 mt-4 space-y-1">
-      {navItems.map((item) => (
-        <SidebarMenuItem key={item.href}>
-          <SidebarMenuButton
-            asChild
-            isActive={pathname === item.href}
-            tooltip={item.label}
-            className={`
-              transition-all duration-200 h-11 px-4
-              ${pathname === item.href 
-                ? 'bg-primary/20 text-primary border-r-2 border-primary rounded-r-none' 
-                : 'hover:bg-sidebar-accent/50'}
-            `}
-          >
-            <Link href={item.href}>
-              <item.icon className={`size-5 ${pathname === item.href ? 'text-primary' : 'text-muted-foreground'}`} />
-              <span className="font-medium">{item.label}</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ))}
+    <SidebarMenu className="px-3 mt-6 space-y-2">
+      {navItems.map((item) => {
+        const isActive = pathname === item.href;
+        return (
+          <SidebarMenuItem key={item.href}>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive}
+              tooltip={item.label}
+              className={`
+                relative flex items-center h-12 px-4 rounded-xl transition-all duration-300 group overflow-hidden
+                ${isActive 
+                  ? 'bg-primary/15 text-primary' 
+                  : 'text-muted-foreground hover:bg-sidebar-accent/40 hover:text-foreground'}
+              `}
+            >
+              <Link href={item.href}>
+                <div className={`
+                  flex items-center justify-center rounded-lg p-1.5 transition-all duration-300
+                  ${isActive ? 'bg-primary/20 scale-110' : 'group-hover:bg-primary/10 group-hover:scale-110'}
+                `}>
+                  <item.icon className="size-5" />
+                </div>
+                <span className={`text-sm font-semibold tracking-tight transition-all duration-300 ml-3 ${isActive ? 'translate-x-0.5' : ''}`}>
+                  {item.label}
+                </span>
+                {isActive && (
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-l-full shadow-[0_0_12px_hsl(var(--primary))]" />
+                )}
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
     </SidebarMenu>
   );
 }

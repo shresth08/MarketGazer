@@ -12,6 +12,13 @@ export const newsData = [
   { id: '4', title: "Crude Oil Prices Climb Amid Supply Concerns", source: "Bloomberg", time: "8h ago", imageUrl: "news4", imageHint: "oil rig" },
 ];
 
+export const topMovers = [
+  { ticker: "NVDA", price: 822.79, change: 42.15, changePercent: 5.4, status: "up" },
+  { ticker: "TSLA", price: 175.34, change: -12.45, changePercent: -6.6, status: "down" },
+  { ticker: "META", price: 505.21, change: 15.30, changePercent: 3.1, status: "up" },
+  { ticker: "NFLX", price: 610.56, change: 8.90, changePercent: 1.5, status: "up" },
+];
+
 export const historicalStockData = [
   { date: "2023-10-01", price: 170.12 },
   { date: "2023-10-02", price: 172.30 },

@@ -37,18 +37,23 @@ export function DashboardNav() {
   const pathname = usePathname();
 
   return (
-    <SidebarMenu>
+    <SidebarMenu className="px-2 mt-4 space-y-1">
       {navItems.map((item) => (
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
             isActive={pathname === item.href}
             tooltip={item.label}
-            className="justify-start"
+            className={`
+              transition-all duration-200 h-11 px-4
+              ${pathname === item.href 
+                ? 'bg-primary/20 text-primary border-r-2 border-primary rounded-r-none' 
+                : 'hover:bg-sidebar-accent/50'}
+            `}
           >
             <Link href={item.href}>
-              <item.icon className="size-5" />
-              <span>{item.label}</span>
+              <item.icon className={`size-5 ${pathname === item.href ? 'text-primary' : 'text-muted-foreground'}`} />
+              <span className="font-medium">{item.label}</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>

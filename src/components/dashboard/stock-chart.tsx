@@ -1,7 +1,7 @@
 "use client";
 
 import { TrendingUp } from "lucide-react";
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Area, AreaChart, XAxis, YAxis } from "recharts";
 
 import {
   Card,
@@ -31,29 +31,42 @@ export function StockChart({
   const chartConfig = {
     price: {
       label: "Price",
-      color: "hsl(var(--accent))",
+      color: "hsl(var(--primary))",
     },
   };
 
   return (
-    <Card>
+    <Card className="border-none shadow-xl bg-card/50 backdrop-blur-md">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="text-xl font-headline">{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+          </div>
+          <div className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-semibold">
+            Real-time
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[300px] w-full">
-          <LineChart
+          <AreaChart
             accessibilityLayer
             data={data}
             margin={{
-              left: 12,
-              right: 12,
+              left: 0,
+              right: 0,
               top: 12,
-              bottom: 12,
+              bottom: 0,
             }}
           >
-            <CartesianGrid vertical={false} />
+            <defs>
+              <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeDasharray="3 3" />
             <XAxis
               dataKey="date"
               tickLine={false}
@@ -66,27 +79,29 @@ export function StockChart({
                 })
               }
             />
-            <YAxis domain={["dataMin - 10", "dataMax + 10"]} hide />
+            <YAxis domain={["dataMin - 5", "dataMax + 5"]} hide />
             <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent indicator="line" />}
+              cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1 }}
+              content={<ChartTooltipContent indicator="dot" />}
             />
-            <Line
+            <Area
               dataKey="price"
-              type="natural"
+              type="monotone"
               stroke="hsl(var(--primary))"
-              strokeWidth={2}
+              strokeWidth={3}
+              fillOpacity={1}
+              fill="url(#colorPrice)"
               dot={false}
+              activeDot={{ r: 6, fill: 'hsl(var(--primary))', strokeWidth: 0 }}
             />
-          </LineChart>
+          </AreaChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter>
-        <div className="flex w-full items-start gap-2 text-sm">
-          <div className="grid gap-2">
-            <div className="flex items-center gap-2 font-medium leading-none">
-              {footer} <TrendingUp className="h-4 w-4" />
-            </div>
+      <CardFooter className="pt-2">
+        <div className="flex w-full items-center gap-2 text-sm">
+          <div className="flex items-center gap-1.5 font-medium text-accent">
+            <TrendingUp className="h-4 w-4" />
+            {footer}
           </div>
         </div>
       </CardFooter>

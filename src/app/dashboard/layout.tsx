@@ -18,7 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DollarSign } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 
 function UserNav() {
   return (
@@ -57,14 +57,24 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader className="p-4">
-          <div className="flex items-center gap-2">
-            <div className="bg-primary/20 text-primary p-2 rounded-lg">
-              <DollarSign className="h-6 w-6" />
+        <SidebarHeader className="p-6">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-3 group cursor-default">
+              <div className="relative">
+                <div className="absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+                <div className="relative bg-card text-primary p-2 rounded-xl border border-primary/20 shadow-xl">
+                  <TrendingUp className="h-6 w-6" />
+                </div>
+              </div>
+              <div>
+                <h1 className="text-xl font-bold font-headline tracking-tight text-foreground flex items-center">
+                  Market<span className="text-primary italic">Gazer</span>
+                </h1>
+                <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground/60 leading-none">
+                  AI Intelligence
+                </p>
+              </div>
             </div>
-            <h1 className="text-xl font-bold font-headline text-primary-foreground">
-              MarketGazer
-            </h1>
           </div>
         </SidebarHeader>
         <SidebarContent>

@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/firebase";
+import { useAuth, useUser, useFirestore } from "@/firebase";
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword,
   signInAnonymously 
 } from "firebase/auth";
+import { doc, serverTimestamp } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -36,8 +38,16 @@ type AuthFormValues = z.infer<typeof authSchema>;
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
+  const db = useFirestore();
+  const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (user && !isLoading) {
+      router.push("/dashboard");
+    }
+  }, [user, router, isLoading]);
 
   const form = useForm<AuthFormValues>({
     resolver: zodResolver(authSchema),
@@ -54,7 +64,19 @@ export default function LoginPage() {
         await signInWithEmailAndPassword(auth, values.email, values.password);
         toast({ title: "Welcome back!", description: "Successfully signed in." });
       } else {
-        await createUserWithEmailAndPassword(auth, values.email, values.password);
+        const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+        const newUser = userCredential.user;
+        
+        // Initialize user profile in Firestore
+        const userProfileRef = doc(db, "users", newUser.uid);
+        setDocumentNonBlocking(userProfileRef, {
+          id: newUser.uid,
+          username: values.email.split('@')[0],
+          email: values.email,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }, { merge: true });
+
         toast({ title: "Account created!", description: "Welcome to MarketGazer." });
       }
       router.push("/dashboard");
@@ -72,7 +94,20 @@ export default function LoginPage() {
   const handleGuestSignIn = async () => {
     setIsLoading(true);
     try {
-      await signInAnonymously(auth);
+      const userCredential = await signInAnonymously(auth);
+      const newUser = userCredential.user;
+
+      // Initialize a basic guest profile
+      const userProfileRef = doc(db, "users", newUser.uid);
+      setDocumentNonBlocking(userProfileRef, {
+        id: newUser.uid,
+        username: "Guest Explorer",
+        email: "anonymous",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
+
+      toast({ title: "Welcome, Guest!", description: "Exploring as an anonymous user." });
       router.push("/dashboard");
     } catch (error: any) {
       toast({
@@ -86,8 +121,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 via-background to-background p-4">
-      <div className="w-full max-w-md space-y-8">
+    <div className="min-h-screen w-full flex items-center justify-center bg-background relative overflow-hidden p-4">
+      {/* Visual background elements */}
+      <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-background to-accent/5 pointer-events-none" />
+      
+      <div className="w-full max-w-md space-y-8 relative z-10">
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center p-3 bg-card rounded-2xl border border-primary/20 shadow-2xl mb-4">
             <TrendingUp className="h-10 w-10 text-primary" />

@@ -28,28 +28,15 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Checks ownership and ensures the document currently exists in the database. */
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    /** @description Validates that a field remains unchanged during an update. */
-    function isUnchanged(fieldName) {
-      return request.resource.data[fieldName] == resource.data[fieldName];
-    }
-
     // --- COLLECTION RULES ---
 
     /**
      * @description Rules for individual user profiles.
-     * Updated to be more resilient during profile updates.
+     * Uses explicit read/write access for the owner to ensure robustness.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false; 
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isOwner(userId); // Simplified to ensure profile updates don't hit edge case permission denials
-      allow delete: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
     }
 
     /**

@@ -10,10 +10,7 @@ service cloud.firestore {
      * Authorization is derived directly from the document path, ensuring that users can 
      * only access their own profiles, portfolios, and preferences.
      *
-     * DATA STRUCTURE:
-     * - Private Data: Segregated under `/users/{userId}/` for clear ownership boundaries.
-     * - Public Data: Financial instruments (`/stocks/`) and aggregated content (`/newsArticles/`) 
-     *   are maintained as read-only collections for authenticated users.
+     * Last Updated: 2024-05-24T10:00:00Z (Triggering redeploy for profile permissions)
      */
 
     // --- GLOBAL HELPER FUNCTIONS ---
@@ -32,11 +29,11 @@ service cloud.firestore {
 
     /**
      * @description Rules for individual user profiles.
-     * Uses explicit read/write access for the owner to ensure robustness.
+     * Uses granular permissions to ensure 'update' operations are explicitly allowed for owners.
      */
     match /users/{userId} {
-      allow read: if isOwner(userId);
-      allow write: if isOwner(userId);
+      allow get, list: if isOwner(userId);
+      allow create, update, delete: if isOwner(userId);
     }
 
     /**

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, serverTimestamp } from "firebase/firestore";
-import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -33,10 +33,11 @@ export default function ProfilePage() {
   const handleUpdateProfile = () => {
     if (!userProfileRef || !username) return;
     
-    updateDocumentNonBlocking(userProfileRef, {
+    // Using set with merge is more robust than update in case the document was never fully initialized
+    setDocumentNonBlocking(userProfileRef, {
       username,
       updatedAt: serverTimestamp(),
-    });
+    }, { merge: true });
     
     toast({
       title: "Profile updated",
@@ -75,7 +76,7 @@ export default function ProfilePage() {
           <div className="absolute -bottom-10 left-8">
             <div className="h-20 w-20 rounded-2xl bg-card border-4 border-background shadow-xl flex items-center justify-center overflow-hidden">
               <img 
-                src={`https://picsum.photos/seed/${user?.uid}/80/80`} 
+                src={`https://picsum.photos/seed/${user?.uid || 'avatar'}/80/80`} 
                 alt="Profile Avatar"
                 className="object-cover h-full w-full"
               />
@@ -94,7 +95,7 @@ export default function ProfilePage() {
               <Label htmlFor="email" className="flex items-center gap-2 text-xs uppercase font-bold tracking-wider text-muted-foreground">
                 <Mail className="h-3.5 w-3.5" /> Email Address
               </Label>
-              <Input id="email" value={user?.email || ""} disabled className="bg-background/30 border-border/50 font-medium" />
+              <Input id="email" value={user?.email || "Anonymous"} disabled className="bg-background/30 border-border/50 font-medium" />
               <p className="text-[10px] text-muted-foreground/60 italic">Managed via Authentication provider</p>
             </div>
 

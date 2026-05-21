@@ -10,7 +10,7 @@ service cloud.firestore {
      * Authorization is derived directly from the document path, ensuring that users can 
      * only access their own profiles, portfolios, and preferences.
      *
-     * Last Updated: 2024-05-24T10:00:00Z (Triggering redeploy for profile permissions)
+     * Last Updated: 2024-05-24T12:00:00Z (Ensuring explicit update permissions for profiles)
      */
 
     // --- GLOBAL HELPER FUNCTIONS ---
@@ -29,27 +29,20 @@ service cloud.firestore {
 
     /**
      * @description Rules for individual user profiles.
-     * Uses granular permissions to ensure 'update' operations are explicitly allowed for owners.
+     * We allow all operations for the owner of the document.
      */
     match /users/{userId} {
-      allow get, list: if isOwner(userId);
-      allow create, update, delete: if isOwner(userId);
+      allow read, write: if isOwner(userId);
     }
 
     /**
      * @description User-created virtual portfolios.
      */
     match /users/{userId}/portfolios/{portfolioId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      allow read, write: if isOwner(userId);
 
       match /holdings/{holdingId} {
-        allow get, list: if isOwner(userId);
-        allow create: if isOwner(userId);
-        allow update: if isOwner(userId);
-        allow delete: if isOwner(userId);
+        allow read, write: if isOwner(userId);
       }
     }
 
@@ -57,8 +50,7 @@ service cloud.firestore {
      * @description Personalized user preferences (Singleton).
      */
     match /users/{userId}/preferences/userPreference {
-      allow get, list: if isOwner(userId);
-      allow create, update, delete: if isOwner(userId);
+      allow read, write: if isOwner(userId);
     }
 
     /**
